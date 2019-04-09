@@ -58,12 +58,10 @@ stacktrace as it's irrelevant to the trace.
 Consider a more complex example with threading:
 
 ```java
-CountDownLatch latch = new CountDownLatch(1);
 Observable.range(0, 10)
     .subscribeOn(Schedulers.io())
     .<Integer>map(i -> null)
-    .subscribe(i -> latch.countDown());
-latch.await();
+    .subscribe();
 ```
 
 This is a fairly common case in RxJava concurrency. Without tagging, this yields the following trace:
@@ -135,11 +133,9 @@ Let's look at one more example. This is similar to the previous, but instead of 
 upstream in the chain, the exception occurs in one of the observer callbacks; in this case - `onNext`.
 
 ```java
-CountDownLatch latch = new CountDownLatch(1);
 Observable.range(0, 10)
     .subscribeOn(Schedulers.io())
-    .subscribe(i -> throwSomething());
-latch.await();
+    .subscribe();
 
 private void throwSomething() {
   throw new RuntimeException("Unhandled error!");
