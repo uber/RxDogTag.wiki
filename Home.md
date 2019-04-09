@@ -126,7 +126,7 @@ Caused by: java.lang.NullPointerException: The mapper function returned a null v
 	at java.lang.Thread.run(Thread.java:748)
 ```
 
-Now we have the example subscribe line at `ReadMeExample.java:43`. It may not be a silver bullet to 
+Now we have the example subscribe line at `ReadMeExample.java:55`. It may not be a silver bullet to 
 root-causing why the exception occurred, but at least you know where it's emanating from.
 
 ### Delegate callbacks
@@ -215,7 +215,7 @@ Caused by: java.lang.RuntimeException: Unhandled error!
 ```
 
 Now we're given added context that this occurred in the `onNext` callback according to `[[ Originating callback: onNext ]]`
-at the `subscribe()` call at `ReadMeExample.java:60`. This callback handling is supported for all the
+at the `subscribe()` call at `ReadMeExample.java:65`. This callback handling is supported for all the
 standard callbacks and will report the correct name for each (`onSuccess`, `onComplete`, etc).
 
 ## Under the hood
