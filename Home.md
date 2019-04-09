@@ -58,9 +58,9 @@ stacktrace as it's irrelevant to the trace.
 Consider a more complex example with threading:
 
 ```java
-Observable.range(0, 10)
+Observable.just(1)
     .subscribeOn(Schedulers.io())
-    .<Integer>map(i -> null)
+    .map(i -> null)
     .subscribe();
 ```
 
@@ -68,7 +68,6 @@ This is a fairly common case in RxJava concurrency. Without tagging, this yields
 
 ```
 io.reactivex.exceptions.OnErrorNotImplementedException: The exception was not handled due to missing onError handler in the subscribe() method call. Further reading: https://github.com/ReactiveX/RxJava/wiki/Error-Handling | The mapper function returned a null value.
-
 	at io.reactivex.internal.functions.Functions$OnErrorMissingConsumer.accept(Functions.java:704)
 	at io.reactivex.internal.functions.Functions$OnErrorMissingConsumer.accept(Functions.java:701)
 	at io.reactivex.internal.observers.LambdaObserver.onError(LambdaObserver.java:77)
@@ -76,8 +75,8 @@ io.reactivex.exceptions.OnErrorNotImplementedException: The exception was not ha
 	at io.reactivex.internal.observers.BasicFuseableObserver.fail(BasicFuseableObserver.java:110)
 	at io.reactivex.internal.operators.observable.ObservableMap$MapObserver.onNext(ObservableMap.java:59)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeOnObserver.onNext(ObservableSubscribeOn.java:58)
-	at io.reactivex.internal.operators.observable.ObservableRange$RangeDisposable.run(ObservableRange.java:64)
-	at io.reactivex.internal.operators.observable.ObservableRange.subscribeActual(ObservableRange.java:35)
+	at io.reactivex.internal.operators.observable.ObservableScalarXMap$ScalarDisposable.run(ObservableScalarXMap.java:248)
+	at io.reactivex.internal.operators.observable.ObservableJust.subscribeActual(ObservableJust.java:35)
 	at io.reactivex.Observable.subscribe(Observable.java:12090)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeTask.run(ObservableSubscribeOn.java:96)
 	at io.reactivex.Scheduler$DisposeTask.run(Scheduler.java:578)
@@ -109,8 +108,8 @@ Caused by: java.lang.NullPointerException: The mapper function returned a null v
 	at io.reactivex.internal.functions.ObjectHelper.requireNonNull(ObjectHelper.java:39)
 	at io.reactivex.internal.operators.observable.ObservableMap$MapObserver.onNext(ObservableMap.java:57)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeOnObserver.onNext(ObservableSubscribeOn.java:58)
-	at io.reactivex.internal.operators.observable.ObservableRange$RangeDisposable.run(ObservableRange.java:64)
-	at io.reactivex.internal.operators.observable.ObservableRange.subscribeActual(ObservableRange.java:35)
+	at io.reactivex.internal.operators.observable.ObservableScalarXMap$ScalarDisposable.run(ObservableScalarXMap.java:248)
+	at io.reactivex.internal.operators.observable.ObservableJust.subscribeActual(ObservableJust.java:35)
 	at io.reactivex.Observable.subscribe(Observable.java:12090)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeTask.run(ObservableSubscribeOn.java:96)
 	at io.reactivex.Scheduler$DisposeTask.run(Scheduler.java:578)
@@ -133,9 +132,9 @@ Let's look at one more example. This is similar to the previous, but instead of 
 upstream in the chain, the exception occurs in one of the observer callbacks; in this case - `onNext`.
 
 ```java
-Observable.range(0, 10)
+Observable.just(1)
     .subscribeOn(Schedulers.io())
-    .subscribe();
+    .subscribe(i -> throwSomething());
 
 private void throwSomething() {
   throw new RuntimeException("Unhandled error!");
@@ -146,13 +145,14 @@ Without tagging, this yields the following trace:
 
 ```
 io.reactivex.exceptions.OnErrorNotImplementedException: The exception was not handled due to missing onError handler in the subscribe() method call. Further reading: https://github.com/ReactiveX/RxJava/wiki/Error-Handling | Unhandled error!
+
 	at io.reactivex.internal.functions.Functions$OnErrorMissingConsumer.accept(Functions.java:704)
 	at io.reactivex.internal.functions.Functions$OnErrorMissingConsumer.accept(Functions.java:701)
 	at io.reactivex.internal.observers.LambdaObserver.onError(LambdaObserver.java:77)
 	at io.reactivex.internal.observers.LambdaObserver.onNext(LambdaObserver.java:67)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeOnObserver.onNext(ObservableSubscribeOn.java:58)
-	at io.reactivex.internal.operators.observable.ObservableRange$RangeDisposable.run(ObservableRange.java:64)
-	at io.reactivex.internal.operators.observable.ObservableRange.subscribeActual(ObservableRange.java:35)
+	at io.reactivex.internal.operators.observable.ObservableScalarXMap$ScalarDisposable.run(ObservableScalarXMap.java:248)
+	at io.reactivex.internal.operators.observable.ObservableJust.subscribeActual(ObservableJust.java:35)
 	at io.reactivex.Observable.subscribe(Observable.java:12090)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeTask.run(ObservableSubscribeOn.java:96)
 	at io.reactivex.Scheduler$DisposeTask.run(Scheduler.java:578)
@@ -165,8 +165,8 @@ io.reactivex.exceptions.OnErrorNotImplementedException: The exception was not ha
 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
 	at java.lang.Thread.run(Thread.java:748)
 Caused by: java.lang.RuntimeException: Unhandled error!
-	at com.uber.anotherpackage.ReadMeExample.throwSomething(ReadMeExample.java:70)
-	at com.uber.anotherpackage.ReadMeExample.lambda$complexDelegate$2(ReadMeExample.java:65)
+	at com.uber.anotherpackage.ReadMeExample.throwSomething(ReadMeExample.java:68)
+	at com.uber.anotherpackage.ReadMeExample.lambda$complexDelegate$1(ReadMeExample.java:63)
 	at io.reactivex.internal.observers.LambdaObserver.onNext(LambdaObserver.java:63)
 	... 14 more
 ```
@@ -178,6 +178,7 @@ With tagging enabled:
 
 ```
 io.reactivex.exceptions.OnErrorNotImplementedException: The exception was not handled due to missing onError handler in the subscribe() method call. Further reading: https://github.com/ReactiveX/RxJava/wiki/Error-Handling | Unhandled error!
+
 	at io.reactivex.internal.functions.Functions$OnErrorMissingConsumer.accept(Functions.java:704)
 	at io.reactivex.internal.functions.Functions$OnErrorMissingConsumer.accept(Functions.java:701)
 	at io.reactivex.internal.observers.LambdaObserver.onError(LambdaObserver.java:77)
@@ -186,8 +187,8 @@ io.reactivex.exceptions.OnErrorNotImplementedException: The exception was not ha
 	at com.uber.rxdogtag.RxDogTag.guardedDelegateCall(RxDogTag.java:262)
 	at com.uber.rxdogtag.DogTagObserver.onNext(DogTagObserver.java:53)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeOnObserver.onNext(ObservableSubscribeOn.java:58)
-	at io.reactivex.internal.operators.observable.ObservableRange$RangeDisposable.run(ObservableRange.java:64)
-	at io.reactivex.internal.operators.observable.ObservableRange.subscribeActual(ObservableRange.java:35)
+	at io.reactivex.internal.operators.observable.ObservableScalarXMap$ScalarDisposable.run(ObservableScalarXMap.java:248)
+	at io.reactivex.internal.operators.observable.ObservableJust.subscribeActual(ObservableJust.java:35)
 	at io.reactivex.Observable.subscribe(Observable.java:12090)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeTask.run(ObservableSubscribeOn.java:96)
 	at io.reactivex.Scheduler$DisposeTask.run(Scheduler.java:578)
@@ -202,16 +203,16 @@ io.reactivex.exceptions.OnErrorNotImplementedException: The exception was not ha
 Caused by: java.lang.RuntimeException: Unhandled error!
 	at [[ Originating callback: onNext ]].(:0)
 	at [[ Inferred subscribe point ]].(:0)
-	at com.uber.anotherpackage.ReadMeExample.complexDelegate(ReadMeExample.java:65)
+	at com.uber.anotherpackage.ReadMeExample.complexDelegate(ReadMeExample.java:63)
 	at [[ Original trace ]].(:0)
-	at com.uber.anotherpackage.ReadMeExample.throwSomething(ReadMeExample.java:70)
-	at com.uber.anotherpackage.ReadMeExample.lambda$complexDelegate$2(ReadMeExample.java:65)
+	at com.uber.anotherpackage.ReadMeExample.throwSomething(ReadMeExample.java:68)
+	at com.uber.anotherpackage.ReadMeExample.lambda$complexDelegate$1(ReadMeExample.java:63)
 	at io.reactivex.internal.observers.LambdaObserver.onNext(LambdaObserver.java:63)
 	... 17 more
 ```
 
 Now we're given added context that this occurred in the `onNext` callback according to `[[ Originating callback: onNext ]]`
-at the `subscribe()` call at `ReadMeExample.java:65`. This callback handling is supported for all the
+at the `subscribe()` call at `ReadMeExample.java:63`. This callback handling is supported for all the
 standard callbacks and will report the correct name for each (`onSuccess`, `onComplete`, etc).
 
 ## Under the hood
