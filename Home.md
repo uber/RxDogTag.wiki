@@ -220,20 +220,6 @@ standard callbacks and will report the correct name for each (`onSuccess`, `onCo
 
 ## Under the hood
 
-This mechanism relies on a combination of `RxJavaPlugins`'s `on*Subscribe` hooks and 
-`LambdaConsumerIntrospection`.
-
-The onSubscribe hooks allow RxDogTag to inspect incoming Observers and, if no error handling is implemented
-according to `LambdaConsumerIntrospection`, will wrap them in a custom decorating observer that records
-the necessary tagging information via `Throwable` created at subscribe-time. This gives us all the information
-needed later to report any errors. In the event of an error from upstream, the decorating observer will
-synthesize a new stacktrace with the deduced `subscribe()` line.
-
-The `Throwable` created at subscribe-time does incur a non-zero cost to create, but in practice we haven't
-found this to be an issue. This mechanism is also lighter weight than assembly tracking, and more targeted
-since it tells you exactly where to look. The idea is that usually hardest part is finding where the
-error is happening, and not necessarily fixing it once you've found it.
-
 More information on `LambdaConsumerIntrospection` can be found in its implementation PR: https://github.com/ReactiveX/RxJava/pull/5590
 
 Decision tree:
