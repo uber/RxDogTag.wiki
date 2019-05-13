@@ -38,9 +38,9 @@ Now let's look at the same example with tagging enabled:
 io.reactivex.exceptions.OnErrorNotImplementedException: Unhandled error!
 
 Caused by: java.lang.RuntimeException: Unhandled error!
-	at [[ Inferred subscribe point ]].(:0)
 	at com.uber.anotherpackage.ReadMeExample.simpleSubscribe(ReadMeExample.java:26)
-	at [[ Original trace ]].(:0)
+	at [[ ↑↑ Inferred subscribe point ↑↑ ]].(:0)
+	at [[ ↓↓ Original trace ↓↓ ]].(:0)
 	at com.uber.anotherpackage.ReadMeExample.simpleSubscribe(ReadMeExample.java:25)
 	... 25 more
 ```
@@ -102,9 +102,9 @@ Now the same trace with tagging enabled:
 io.reactivex.exceptions.OnErrorNotImplementedException: The mapper function returned a null value.
 
 Caused by: java.lang.NullPointerException: The mapper function returned a null value.
-	at [[ Inferred subscribe point ]].(:0)
 	at com.uber.anotherpackage.ReadMeExample.complex(ReadMeExample.java:55)
-	at [[ Original trace ]].(:0)
+	at [[ ↑↑ Inferred subscribe point ↑↑ ]].(:0)
+	at [[ ↓↓ Original trace ↓↓ ]].(:0)
 	at io.reactivex.internal.functions.ObjectHelper.requireNonNull(ObjectHelper.java:39)
 	at io.reactivex.internal.operators.observable.ObservableMap$MapObserver.onNext(ObservableMap.java:57)
 	at io.reactivex.internal.operators.observable.ObservableSubscribeOn$SubscribeOnObserver.onNext(ObservableSubscribeOn.java:58)
@@ -201,10 +201,10 @@ io.reactivex.exceptions.OnErrorNotImplementedException: The exception was not ha
 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
 	at java.lang.Thread.run(Thread.java:748)
 Caused by: java.lang.RuntimeException: Unhandled error!
-	at [[ Originating callback: onNext ]].(:0)
-	at [[ Inferred subscribe point ]].(:0)
 	at com.uber.anotherpackage.ReadMeExample.complexDelegate(ReadMeExample.java:63)
-	at [[ Original trace ]].(:0)
+	at [[ ↑↑ Inferred subscribe point ↑↑ ]].(:0)
+	at [[ Originating callback: onNext ]].(:0)
+	at [[ ↓↓ Original trace ↓↓ ]].(:0)
 	at com.uber.anotherpackage.ReadMeExample.throwSomething(ReadMeExample.java:68)
 	at com.uber.anotherpackage.ReadMeExample.lambda$complexDelegate$1(ReadMeExample.java:63)
 	at io.reactivex.internal.observers.LambdaObserver.onNext(LambdaObserver.java:63)
